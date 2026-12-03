@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 
 const healthRoutes = require('./routes/health.routes');
+const AppError = require('./utils/AppError');
+const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
 
@@ -23,11 +25,12 @@ app.get('/', (req, res) => {
 
 app.use('/api/health', healthRoutes);
 
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: 'Route not found',
-  });
+// Handle unknown routes
+app.use((req, res, next) => {
+  next(new AppError(`Route ${req.originalUrl} not found`, 404));
 });
+
+// Centralized error handler (must be registered last)
+app.use(errorHandler);
 
 module.exports = app;

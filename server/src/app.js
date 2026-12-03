@@ -7,6 +7,7 @@ const AppError = require('./utils/AppError');
 const errorHandler = require('./middleware/error.middleware');
 const userRoutes = require('./routes/user.routes');
 const skillRoutes = require('./routes/skill.routes');
+const careerPathRoutes = require('./routes/careerPath.routes');
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/skills', skillRoutes);
+app.use('/api/career-paths', careerPathRoutes);
 
 // Handle unknown routes
 app.use((req, res, next) => {

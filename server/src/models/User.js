@@ -37,6 +37,45 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+
+    bio: {
+  type: String,
+  trim: true,
+  maxlength: [500, 'Bio cannot exceed 500 characters'],
+  default: '',
+},
+
+headline: {
+  type: String,
+  trim: true,
+  maxlength: [120, 'Headline cannot exceed 120 characters'],
+  default: '',
+},
+
+profilePicture: {
+  type: String,
+  trim: true,
+  default: '',
+},
+
+location: {
+  type: String,
+  trim: true,
+  maxlength: [100, 'Location cannot exceed 100 characters'],
+  default: '',
+},
+
+education: {
+  type: String,
+  trim: true,
+  maxlength: [200, 'Education cannot exceed 200 characters'],
+  default: '',
+},
+
+careerInterests: {
+  type: [String],
+  default: [],
+},
   },
   {
     timestamps: true,

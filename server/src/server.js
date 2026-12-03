@@ -6,7 +6,6 @@ const validateEnv = require('./config/validateEnv');
 
 const PORT = process.env.PORT || 5000;
 
-// Validate configuration before starting the application
 validateEnv();
 
 const startServer = async () => {

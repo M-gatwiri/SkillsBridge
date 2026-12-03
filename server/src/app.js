@@ -9,6 +9,7 @@ const userRoutes = require('./routes/user.routes');
 const profileRoutes = require('./routes/profile.routes');
 const opportunityRoutes = require('./routes/opportunity.routes');
 const mentorshipRoutes = require('./routes/mentorship.routes');
+const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/opportunities', opportunityRoutes);
 app.use('/api/mentorships', mentorshipRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Handle unknown routes
 app.use((req, res, next) => {

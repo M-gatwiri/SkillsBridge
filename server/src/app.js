@@ -9,6 +9,7 @@ const userRoutes = require('./routes/user.routes');
 const skillRoutes = require('./routes/skill.routes');
 const careerPathRoutes = require('./routes/careerPath.routes');
 const learningResourceRoutes = require('./routes/learningResource.routes');
+const opportunityRoutes = require('./routes/opportunity.routes');
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/skills', skillRoutes);
 app.use('/api/career-paths', careerPathRoutes);
 app.use('/api/learning-resources', learningResourceRoutes);
+app.use('/api/opportunities', opportunityRoutes);
 
 // Handle unknown routes
 app.use((req, res, next) => {

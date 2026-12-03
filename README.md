@@ -1,97 +1,79 @@
 # SkillBridge
 
-SkillBridge is a career development platform for students and graduates. It is designed to help learners identify skill gaps, access learning opportunities, connect with mentors, find internships and entry-level employment, submit applications, and monitor career development.
+SkillBridge is a career development platform for students and graduates. It helps learners identify skill gaps, access learning opportunities, connect with mentors, find internships and entry-level work, submit applications, and monitor career development.
 
-The project supports the following UN Sustainable Development Goals:
+## Sustainable Development Goals
 
-- **SDG 4 — Quality Education:** accessible skill development and learning pathways
-- **SDG 8 — Decent Work and Economic Growth:** employment discovery and career readiness
+- **SDG 4 — Quality Education**
+- **SDG 8 — Decent Work and Economic Growth**
 
-## Main users
+## Current implementation status
 
-- Learners and job seekers
-- Mentors
-- Employers and organizations
-- Administrators
+Issues 1–18 have implementation or documentation artifacts from the isolated development plan. The final repository integration, branch merging, database setup, and GitHub project-board updates remain under team control.
 
-## Current repository state
+Implemented backend domains include:
 
-The repository currently has a planned full-stack structure and GitHub Actions CI configuration. Backend and frontend implementations are being developed on separate feature branches and must be reviewed and integrated into `develop` before they are considered part of the merged application.
+- Employer and organization profiles
+- Mentor profiles and matching
+- Opportunity management
+- Mentorship requests and scheduling
+- User and organization moderation
+- Notifications
+- Administrator dashboard and analytics
+- Authentication and role infrastructure through shared Developer 2 branches
 
-Do not treat an existing remote feature branch as locally implemented code.
+The React frontend includes mentor discovery, mentor details, mentorship dashboard states, API service integration, and responsive styling.
 
-## Technology stack
+## Technology
 
-The established direction is:
+- React and Vite
+- Node.js and Express
+- MongoDB and Mongoose
+- JWT authentication
+- Axios
+- GitHub Actions
 
-- React and Vite for the frontend when the setup is merged
-- Node.js and Express 5 for the backend
-- MongoDB and Mongoose for persistence
-- JWT for authentication through Developer 2's shared infrastructure
-- GitHub Actions for pull-request and branch CI
-
-No major framework should be replaced or introduced without team approval.
-
-## Architecture
+## Repository structure
 
 ```text
-SkillBridge/
-├── frontend/
-│   └── src/
-│       ├── assets/       # Static assets
-│       ├── components/   # Reusable React components
-│       ├── context/      # Shared frontend state
-│       ├── pages/        # Route-level views
-│       └── services/     # API integration
-├── server/
-│   ├── src/
-│   │   ├── config/       # Database and environment configuration
-│   │   ├── controllers/  # HTTP request handlers
-│   │   ├── middleware/   # Authentication and authorization
-│   │   ├── models/       # Mongoose models
-│   │   ├── routes/       # Express route definitions
-│   │   ├── services/     # Reusable business logic
-│   │   └── utils/        # Shared helpers and errors
-│   └── tests/            # Backend tests
-├── docs/                 # Architecture and workflow documentation
-└── .github/workflows/    # GitHub Actions workflows
+frontend/src/
+  components/
+  context/
+  pages/
+  services/
+  assets/
+server/src/
+  config/
+  controllers/
+  middleware/
+  models/
+  routes/
+  services/
+  utils/
+server/tests/
+docs/
+.github/workflows/
 ```
 
-## Team responsibilities
+## Prerequisites
 
-### Developer 1
-
-Learner-facing dashboard, profiles, assessments, skill-gap analysis, learning resources, and roadmaps.
-
-### Developer 2
-
-Shared authentication, authorization, database connection, shared `User` model, core user/profile APIs, and shared security middleware.
-
-### Developer 3
-
-Employer and organization workflows, opportunities, applications, mentorship, administration, notifications, analytics, integration, testing, and deployment preparation.
-
-Developer 3 must reuse shared infrastructure rather than creating duplicate authentication, database, user, or authorization implementations.
-
-## Setup
-
-### Prerequisites
-
-- Node.js 20 or later
+- Node.js 20+
 - npm
-- MongoDB, local or hosted
+- MongoDB
 - Git
 
-### Clone the repository
+## Frontend setup
 
 ```bash
-git clone git@github.com:M-gatwiri/SkillsBridge.git
-cd SkillsBridge
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-### Backend setup
+Set `VITE_API_URL` to the backend `/api` URL.
 
-Backend setup work is not currently merged into `main`. After it has been integrated into the branch you are using:
+## Backend setup
 
 ```bash
 cd server
@@ -100,44 +82,60 @@ cp .env.example .env
 npm run dev
 ```
 
-The backend default development port is `5000`.
-
-Never commit `.env`, credentials, database passwords, JWT secrets, or API keys.
+The backend default port is `5000`.
 
 ## Environment variables
 
-Backend environment variables are established in `server/.env.example` on the backend feature branches. Actual variable names and defaults must be read from that file after integration. Do not place real secrets in documentation or source control.
+Never commit real credentials. Use placeholder values in source control.
 
-The backend also supports `CLIENT_URL` for frontend CORS configuration and `PORT` for the API listener port.
+Backend variables:
 
-## Development workflow
+- `PORT`
+- `NODE_ENV`
+- `MONGODB_URI`
+- `CLIENT_URL`
+- `JWT_SECRET`
+- `JWT_EXPIRES_IN`
 
-- `main` is stable production-ready code.
-- `develop` is the integration branch.
-- Create one topic branch per issue.
-- Open pull requests into `develop`.
-- Use pull requests before merging into `main`.
-- One successfully completed issue should have one Conventional Commit.
+Frontend variables:
 
-See [`docs/branch-workflow.md`](docs/branch-workflow.md) for detailed workflow and protection requirements.
+- `VITE_API_URL`
 
-## Security conventions
+## Testing
 
-- Always enforce roles and ownership on the backend.
-- Never trust role or ownership values supplied by the frontend.
-- Keep passwords, tokens, credentials, and private user fields out of API responses.
-- Validate IDs, dates, statuses, and request bodies.
-- Return safe errors for invalid or unauthorized operations.
-- Preserve shared authentication and authorization implementations.
+Backend:
+
+```bash
+cd server
+npm test
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
 
 ## Documentation
 
-- [`docs/branch-workflow.md`](docs/branch-workflow.md) — Git branches and contribution conventions
-- [`docs/architecture.md`](docs/architecture.md) — architecture and module boundaries
-- [`docs/development.md`](docs/development.md) — development and verification conventions
+- [Architecture](docs/architecture.md)
+- [Development guide](docs/development.md)
+- [Branch workflow](docs/branch-workflow.md)
+- [API reference](docs/api.md)
+- [End-to-end testing report](docs/end-to-end-testing.md)
+- [Deployment preparation](docs/deployment.md)
 
-## CI
+## Security
 
-GitHub Actions runs `.github/workflows/ci.yml` for pushes and pull requests targeting `main` or `develop`.
+- Role and ownership checks must remain on the backend.
+- Never trust frontend role values.
+- Employers may only manage their own opportunities and organization.
+- Mentors may only manage their own profile and mentorship records.
+- Users may only access their own private notifications.
+- Never commit passwords, JWT secrets, API keys, or database credentials.
 
-The workflow checks `frontend/package.json` and `server/package.json` if each project exists. It uses `npm ci` when a lockfile is present and otherwise uses `npm install`; available lint, test, and build scripts are executed.
+## Workflow
+
+Use `main` for stable code and `develop` for integration. Create one feature branch per issue and open pull requests for review. Never push or deploy without explicit authorization.

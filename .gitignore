@@ -48,6 +48,7 @@ cypress/screenshots/
 # Logs, temporary files, and generated artifacts
 logs/
 *.log
+*.patch
 *.tmp
 *.temp
 *.bak

@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import LearnerLayout, { Overview, PageHeading } from './layouts/LearnerLayout.jsx'
+import LearnerLayout, { PageHeading } from './layouts/LearnerLayout.jsx'
 import AuthPage from './pages/AuthPage.jsx'
+import Overview from './pages/Overview.jsx'
 import { api, ApiError } from './services/api.js'
 
 import ProfilePage from './pages/ProfilePage.jsx'
@@ -33,6 +34,7 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [sessionError, setSessionError] = useState('')
   const [registered, setRegistered] = useState(false)
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     if (!token) return
@@ -86,7 +88,7 @@ export default function App() {
     content = user ? <PageHeading title="You are signed in"><a className="text-link" href="#/">Go to overview</a></PageHeading>
       : <AuthPage key={path} register={path === '/register'} registered={path === '/login' && registered} onSubmit={path === '/register' ? register : login} />
   } else if (path === '/') {
-    content = <Overview />
+    content = <Overview key={user?.id || "guest"} user={user} query={query} token={user?.role === "learner" ? token : null} />
   } else if (Page && token && !user) {
     content = sessionError ? <p role="alert" className="error">{sessionError} <button className="text-link" onClick={() => window.location.reload()}>Retry</button></p>
       : <p role="status">Checking your session…</p>
@@ -97,5 +99,5 @@ export default function App() {
       {!user && <a className="text-link" href="#/login">Go to login</a>}
     </PageHeading>
   }
-  return <LearnerLayout path={path} account={account}>{content}</LearnerLayout>
+  return <LearnerLayout path={path} account={account} user={user} query={query} setQuery={setQuery}>{content}</LearnerLayout>
 }

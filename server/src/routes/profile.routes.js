@@ -8,6 +8,7 @@ const {
   upsertMentorProfile,
   getMentorProfile,
   discoverMentors,
+  getMentorMatches,
 } = require('../controllers/profile.controller');
 
 const { protect } = require('../middleware/auth.middleware');
@@ -17,6 +18,7 @@ const router = express.Router();
 
 router.get('/organizations/:id', getOrganization);
 router.get('/mentors', discoverMentors);
+router.get('/mentors/matches/me', protect, authorize('learner'), getMentorMatches);
 router.get('/mentors/:id', getMentorProfile);
 
 router.put('/organizations/me', protect, authorize('employer'), upsertOrganization);

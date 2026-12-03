@@ -2,6 +2,7 @@ const Organization = require('../models/Organization');
 const EmployerProfile = require('../models/EmployerProfile');
 const MentorProfile = require('../models/MentorProfile');
 const AppError = require('../utils/AppError');
+const { rankMentorMatches } = require('../services/mentorMatching.service');
 
 const stringFields = (source, fields) => {
   const result = {};
@@ -124,12 +125,13 @@ const getMentorProfile = async (req, res, next) => {
 
 const discoverMentors = async (req, res, next) => {
   try {
-    const { expertise, skill, search } = req.query;
+    const { expertise, skill, search, location } = req.query;
     const filter = {};
 
     if (expertise) filter.expertise = { $in: expertise.split(',').map((item) => item.trim()).filter(Boolean) };
     if (skill) filter.skills = { $in: skill.split(',').map((item) => item.trim()).filter(Boolean) };
     if (search) filter.$text = { $search: search.trim() };
+    if (location) filter['user.location'] = new RegExp(location, 'i');
 
     const mentors = await MentorProfile.find(filter).populate('user', 'name profilePicture location headline').limit(50);
     res.status(200).json({ success: true, data: { mentors } });

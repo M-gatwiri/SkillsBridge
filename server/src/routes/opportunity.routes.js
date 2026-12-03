@@ -7,6 +7,10 @@ const {
   updateOpportunity,
 } = require('../controllers/opportunity.controller');
 
+const {
+  getOpportunityApplications,
+} = require('../controllers/application.controller');
+
 const { protect } = require('../middleware/auth.middleware');
 const { authorize } = require('../middleware/authorize.middleware');
 
@@ -17,6 +21,12 @@ router.use(protect);
 router.route('/')
   .get(getOpportunities)
   .post(authorize('admin'), createOpportunity);
+
+router.get(
+  '/:opportunityId/applications',
+  authorize('employer', 'admin'),
+  getOpportunityApplications
+);
 
 router.route('/:id')
   .get(getOpportunity)

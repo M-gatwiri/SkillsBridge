@@ -9,12 +9,15 @@ const {
   activateCareerPath,
 } = require('../controllers/careerPath.controller');
 
+const { getSkillsGap } = require('../controllers/skillsGap.controller');
 const { protect } = require('../middleware/auth.middleware');
 const {authorize} = require('../middleware/authorize.middleware');
 
 const router = express.Router();
 
 router.use(protect);
+
+router.get('/:id/skills-gap', getSkillsGap);
 
 router
   .route('/')

@@ -1,35 +1,25 @@
 const express = require('express');
 
 const {
-  getOpportunities,
-  getOpportunity,
   createOpportunity,
+  listMyOpportunities,
+  listPublishedOpportunities,
+  getOpportunity,
   updateOpportunity,
+  deleteOpportunity,
 } = require('../controllers/opportunity.controller');
-
-const {
-  getOpportunityApplications,
-} = require('../controllers/application.controller');
 
 const { protect } = require('../middleware/auth.middleware');
 const { authorize } = require('../middleware/authorize.middleware');
 
 const router = express.Router();
 
-router.use(protect);
+router.get('/', listPublishedOpportunities);
 
-router.route('/')
-  .get(getOpportunities)
-  .post(authorize('admin'), createOpportunity);
-
-router.get(
-  '/:opportunityId/applications',
-  authorize('employer', 'admin'),
-  getOpportunityApplications
-);
-
-router.route('/:id')
-  .get(getOpportunity)
-  .patch(authorize('admin'), updateOpportunity);
+router.post('/', protect, authorize('employer'), createOpportunity);
+router.get('/me', protect, authorize('employer'), listMyOpportunities);
+router.get('/:id', getOpportunity);
+router.patch('/:id', protect, authorize('employer'), updateOpportunity);
+router.delete('/:id', protect, authorize('employer'), deleteOpportunity);
 
 module.exports = router;

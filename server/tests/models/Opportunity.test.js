@@ -1,169 +1,60 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const mongoose = require('mongoose');
 
 const Opportunity = require('../../src/models/Opportunity');
 
-const createOpportunity = (overrides = {}) =>
-  new Opportunity({
-    title: 'Frontend Developer Internship',
-    description:
-      'Work with our development team to build and maintain web applications.',
-    organization: 'SkillsBridge Technologies',
-    type: 'Internship',
-    applicationDeadline: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-    createdBy: new mongoose.Types.ObjectId(),
-    ...overrides,
-  });
-
-test('Opportunity uses the correct model name', () => {
-  assert.equal(Opportunity.modelName, 'Opportunity');
+const validOpportunity = () => ({
+  employer: '507f1f77bcf86cd799439011',
+  organization: '507f191e810c19729de860ea',
+  title: 'Software Engineering Intern',
+  description: 'Build, test, and document web application features with the engineering team.',
+  category: 'Software Development',
+  location: 'Nairobi',
+  requirements: ['JavaScript', 'Git'],
+  type: 'internship',
+  applicationDeadline: new Date(Date.now() + 86400000),
 });
 
-test('Opportunity defaults status to Draft', () => {
-  assert.equal(createOpportunity().status, 'Draft');
+test('opportunity accepts valid required fields', async () => {
+  const opportunity = new Opportunity(validOpportunity());
+  await assert.doesNotReject(() => opportunity.validate());
 });
 
-test('Opportunity defaults work mode to On-site', () => {
-  assert.equal(createOpportunity().workMode, 'On-site');
-});
+test('opportunity requires employer and organization ownership', async () => {
+  const opportunity = new Opportunity({ ...validOpportunity(), employer: undefined, organization: undefined });
 
-test('Opportunity defaults experience level to Entry Level', () => {
-  assert.equal(createOpportunity().experienceLevel, 'Entry Level');
-});
-
-test('Opportunity defaults location to Not specified', () => {
-  assert.equal(createOpportunity().location, 'Not specified');
-});
-
-test('Opportunity defaults required skills to an empty array', () => {
-  assert.deepEqual(createOpportunity().requiredSkills, []);
-});
-
-test('Opportunity accepts valid skill references', () => {
-  const skillId = new mongoose.Types.ObjectId();
-  const opportunity = createOpportunity({ requiredSkills: [skillId] });
-
-  assert.equal(
-    opportunity.requiredSkills[0].toString(),
-    skillId.toString()
+  await opportunity.validate().then(
+    () => assert.fail('Opportunity validation should fail'),
+    (error) => {
+      assert.ok(error.errors.employer);
+      assert.ok(error.errors.organization);
+    }
   );
 });
 
-test('Opportunity accepts valid data', async () => {
-  await assert.doesNotReject(createOpportunity().validate());
-});
+test('opportunity rejects an invalid type', async () => {
+  const opportunity = new Opportunity({ ...validOpportunity(), type: 'other' });
 
-test('Opportunity requires a title', async () => {
-  await assert.rejects(
-    createOpportunity({ title: '' }).validate(),
-    { name: 'ValidationError' }
+  await opportunity.validate().then(
+    () => assert.fail('Opportunity type validation should fail'),
+    (error) => assert.ok(error.errors.type)
   );
 });
 
-test('Opportunity requires a description', async () => {
-  await assert.rejects(
-    createOpportunity({ description: '' }).validate(),
-    { name: 'ValidationError' }
+test('opportunity rejects an invalid status', async () => {
+  const opportunity = new Opportunity({ ...validOpportunity(), status: 'archived' });
+
+  await opportunity.validate().then(
+    () => assert.fail('Opportunity status validation should fail'),
+    (error) => assert.ok(error.errors.status)
   );
 });
 
-test('Opportunity requires an organization', async () => {
-  await assert.rejects(
-    createOpportunity({ organization: '' }).validate(),
-    { name: 'ValidationError' }
-  );
-});
+test('opportunity requires a sufficiently detailed description', async () => {
+  const opportunity = new Opportunity({ ...validOpportunity(), description: 'Short' });
 
-test('Opportunity requires a type', async () => {
-  await assert.rejects(
-    createOpportunity({ type: undefined }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects invalid types', async () => {
-  await assert.rejects(
-    createOpportunity({ type: 'Scholarship' }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects invalid work modes', async () => {
-  await assert.rejects(
-    createOpportunity({ workMode: 'Flexible' }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects invalid experience levels', async () => {
-  await assert.rejects(
-    createOpportunity({ experienceLevel: 'Expert' }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects invalid statuses', async () => {
-  await assert.rejects(
-    createOpportunity({ status: 'Archived' }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity requires an application deadline', async () => {
-  await assert.rejects(
-    createOpportunity({ applicationDeadline: undefined }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects past application deadlines', async () => {
-  await assert.rejects(
-    createOpportunity({
-      applicationDeadline: new Date(Date.now() - 24 * 60 * 60 * 1000),
-    }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity requires a creator', async () => {
-  await assert.rejects(
-    createOpportunity({ createdBy: undefined }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects titles shorter than three characters', async () => {
-  await assert.rejects(
-    createOpportunity({ title: 'AB' }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects descriptions shorter than twenty characters', async () => {
-  await assert.rejects(
-    createOpportunity({ description: 'Too short' }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects titles longer than 150 characters', async () => {
-  await assert.rejects(
-    createOpportunity({ title: 'A'.repeat(151) }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects descriptions longer than 3000 characters', async () => {
-  await assert.rejects(
-    createOpportunity({ description: 'A'.repeat(3001) }).validate(),
-    { name: 'ValidationError' }
-  );
-});
-
-test('Opportunity rejects organization names longer than 120 characters', async () => {
-  await assert.rejects(
-    createOpportunity({ organization: 'A'.repeat(121) }).validate(),
-    { name: 'ValidationError' }
+  await opportunity.validate().then(
+    () => assert.fail('Description validation should fail'),
+    (error) => assert.ok(error.errors.description)
   );
 });

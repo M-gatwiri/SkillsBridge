@@ -6,11 +6,13 @@ const authRoutes = require('./routes/auth.routes');
 const AppError = require('./utils/AppError');
 const errorHandler = require('./middleware/error.middleware');
 const userRoutes = require('./routes/user.routes');
-const skillRoutes = require('./routes/skill.routes');
-const careerPathRoutes = require('./routes/careerPath.routes');
-const learningResourceRoutes = require('./routes/learningResource.routes');
+const profileRoutes = require('./routes/profile.routes');
 const opportunityRoutes = require('./routes/opportunity.routes');
-const applicationRoutes = require('./routes/application.routes');
+const mentorshipRoutes = require('./routes/mentorship.routes');
+const adminRoutes = require('./routes/admin.routes');
+const notificationRoutes = require('./routes/notification.routes');
+const dashboardRoutes = require('./routes/dashboard.routes');
+const analyticsRoutes = require('./routes/analytics.routes');
 
 const app = express();
 
@@ -33,11 +35,13 @@ app.get('/', (req, res) => {
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api/skills', skillRoutes);
-app.use('/api/career-paths', careerPathRoutes);
-app.use('/api/learning-resources', learningResourceRoutes);
+app.use('/api/profiles', profileRoutes);
 app.use('/api/opportunities', opportunityRoutes);
-app.use('/api/applications', applicationRoutes);
+app.use('/api/mentorships', mentorshipRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // Handle unknown routes
 app.use((req, res, next) => {

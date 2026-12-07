@@ -13,6 +13,10 @@ const adminRoutes = require('./routes/admin.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
+const skillRoutes = require('./routes/skill.routes');
+const careerPathRoutes = require('./routes/careerPath.routes');
+const learningResourceRoutes = require('./routes/learningResource.routes');
+const applicationRoutes = require('./routes/application.routes');
 
 const app = express();
 
@@ -42,6 +46,10 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/skills', skillRoutes);
+app.use('/api/career-paths', careerPathRoutes);
+app.use('/api/learning-resources', learningResourceRoutes);
+app.use('/api/applications', applicationRoutes);
 
 // Handle unknown routes
 app.use((req, res, next) => {

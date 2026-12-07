@@ -1,11 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import MentorCard from '../components/mentor/MentorCard'
 import { getMentorMatches, getMentors } from '../services/mentorService'
 
-export default function MentorDiscoveryPage({ onViewMentor }) {
+export default function MentorDiscoveryPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [mentors, setMentors] = useState([])
-  const [filters, setFilters] = useState({ expertise: '', location: '', search: '', limit: 50 })
-  const [view, setView] = useState('discover')
+  const filters = useMemo(() => ({
+    expertise: searchParams.get('expertise') || '',
+    location: searchParams.get('location') || '',
+    search: searchParams.get('search') || '',
+    limit: 50,
+  }), [searchParams])
+  const view = searchParams.get('view') === 'matches' ? 'matches' : 'discover'
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -32,13 +41,19 @@ export default function MentorDiscoveryPage({ onViewMentor }) {
     const { name, value } = event.target
     setLoading(true)
     setError('')
-    setFilters((current) => ({ ...current, [name]: value }))
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set(name, value)
+    else next.delete(name)
+    setSearchParams(next, { replace: true })
   }
 
   const changeView = (nextView) => {
     setLoading(true)
     setError('')
-    setView(nextView)
+    const next = new URLSearchParams(searchParams)
+    if (nextView === 'matches') next.set('view', nextView)
+    else next.delete('view')
+    setSearchParams(next, { replace: true })
   }
 
   return (
@@ -74,7 +89,7 @@ export default function MentorDiscoveryPage({ onViewMentor }) {
                 key={record._id}
                 mentor={view === 'matches' ? item : { mentor: record }}
                 match={view === 'matches' ? item.match : null}
-                onView={onViewMentor}
+                onView={(id) => navigate(`/mentors/${id}${location.search}`, { state: { from: location } })}
               />
             )
           })}

@@ -19,7 +19,30 @@ Public. Returns a JWT and public user fields.
 ### GET `/auth/me`
 Protected. Returns the authenticated user.
 
+There is no server-side logout endpoint. The frontend logs out by removing the
+JWT from `sessionStorage`; an already issued JWT remains valid until it expires.
+
 ## Profiles
+
+All routes below are mounted by the Express app.
+
+## Learner profile and skills
+
+- `GET /users/me` and `PATCH /users/me` read and update the authenticated user's supported profile fields.
+- `GET /users/me/skills`, `POST /users/me/skills`, `PATCH /users/me/skills/:skillId`, and `DELETE /users/me/skills/:skillId` manage self-assessed skills.
+- `GET /skills` returns the authenticated user's active skills catalogue.
+- `GET /career-paths`, `GET /career-paths/:id`, and `GET /career-paths/:id/skills-gap` list career paths and compare a learner's skills.
+- `GET /learning-resources` and `GET /learning-resources/:id` list active resources. Resource progress tracking is not implemented.
+
+## Applications
+
+- `POST /applications` (learner) body: `{ "opportunityId": "<id>", "coverLetter": "..." }`.
+- `GET /applications/me` lists the learner's applications.
+- `GET /applications/:id` returns an owned application or one managed by the opportunity employer/admin.
+- `PATCH /applications/:id/withdraw` withdraws an eligible learner application.
+- `PATCH /applications/:id/status` is available to employer/admin with `{ "status": "Under Review" | "Shortlisted" | "Rejected" | "Accepted", "note": "..." }`.
+
+Application status is `Submitted`, `Under Review`, `Shortlisted`, `Rejected`, `Accepted`, or `Withdrawn`.
 
 ### PUT `/profiles/organizations/me`
 Employer only. Creates or updates the employer organization.
@@ -57,7 +80,9 @@ Employer only. Creates an opportunity.
 Employer only. Lists owned opportunities.
 
 ### GET `/opportunities/:id`
-Public for published opportunities; owner may view non-published opportunities.
+Public for published opportunities. An authenticated owner may also view their
+own non-published opportunities. If a bearer token is supplied, it must be
+valid.
 
 ### PATCH `/opportunities/:id`
 Employer only and owner restricted.
@@ -69,22 +94,22 @@ Create/update fields: `title`, `description`, `category`, `location`, `requireme
 
 ## Mentorship
 
-### GET `/mentorship/requests`
+### GET `/mentorships/requests`
 Learner or mentor. Returns requests visible to the authenticated role.
 
-### POST `/mentorship/requests`
+### POST `/mentorships/requests`
 Learner only. Request fields: `mentorProfileId`, `message`, `goals`.
 
-### PATCH `/mentorship/requests/:id/respond`
+### PATCH `/mentorships/requests/:id/respond`
 Mentor only. Body: `{ "status": "accepted" | "rejected" }`.
 
-### PATCH `/mentorship/requests/:id/cancel`
+### PATCH `/mentorships/requests/:id/cancel`
 Learner only. Cancels a pending or accepted request.
 
-### GET `/mentorship/sessions`
+### GET `/mentorships/sessions`
 Learner or mentor. Lists authorized sessions.
 
-### POST `/mentorship/requests/:requestId/sessions`
+### POST `/mentorships/requests/:requestId/sessions`
 Mentor only. Fields: `scheduledAt`, `durationMinutes`, `meetingLink`, `notes`.
 
 ## Administration

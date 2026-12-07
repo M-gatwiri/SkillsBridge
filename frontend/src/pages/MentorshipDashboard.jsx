@@ -1,31 +1,16 @@
-const requestStates = [
-  { label: 'Pending', status: 'pending', description: 'Awaiting mentor response.' },
-  { label: 'Accepted', status: 'accepted', description: 'Mentorship is active.' },
-  { label: 'Rejected', status: 'rejected', description: 'The mentor declined this request.' },
-  { label: 'Cancelled', status: 'cancelled', description: 'The request is no longer active.' },
-]
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { getMentorshipRequests, getSessions, cancelRequest, respondToRequest, scheduleSession } from '../services/mentorshipService'
+import BackButton from '../components/routing/BackButton'
+import { useAuth } from '../context/useAuth'
 
-export default function MentorshipDashboard() {
-  return (
-    <main className="page-shell">
-      <section className="page-heading">
-        <div>
-          <p className="eyebrow">Mentorship dashboard</p>
-          <h1>Your mentorships</h1>
-          <p>Request and session management states will appear here after the mentorship backend is integrated.</p>
-        </div>
-      </section>
-
-      <section className="status-grid" aria-label="Mentorship status states">
-        {requestStates.map((item) => (
-          <article className="status-card" key={item.status}>
-            <span className={`status-badge ${item.status}`}>{item.label}</span>
-            <p>{item.description}</p>
-          </article>
-        ))}
-      </section>
-
-      <div className="state-card">No mentorship requests are available in this interface yet.</div>
-    </main>
-  )
+export default function MentorshipDashboard({user: suppliedUser}){
+ const {user: contextUser}=useAuth();const user=suppliedUser||contextUser
+ const [requests,setRequests]=useState([]);const [sessions,setSessions]=useState([]);const [loading,setLoading]=useState(true);const [error,setError]=useState('')
+ async function load(refresh=false){if(refresh){setLoading(true);setError('')}try{const [r,s]=await Promise.all([getMentorshipRequests(),getSessions()]);setRequests(Array.isArray(r)?r:[]);setSessions(Array.isArray(s)?s:[]);setError('')}catch(e){setError(e.response?.data?.message||'Sign in with a learner or mentor account to view mentorship activity.')}finally{setLoading(false)}}
+ useEffect(()=>{let active=true;Promise.all([getMentorshipRequests(),getSessions()]).then(([r,s])=>{if(active){setRequests(Array.isArray(r)?r:[]);setSessions(Array.isArray(s)?s:[])}}).catch(e=>{if(active)setError(e.response?.data?.message||'Sign in with a learner or mentor account to view mentorship activity.')}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[])
+ async function cancel(id){try{await cancelRequest(id);await load()}catch(e){setError(e.response?.data?.message||'Could not cancel this request.')}}
+ async function respond(id,status){try{await respondToRequest(id,status);await load()}catch(e){setError(e.message||'Could not update this request.')}}
+ async function schedule(event,id){event.preventDefault();const form=new FormData(event.currentTarget);try{await scheduleSession(id,{scheduledAt:form.get('scheduledAt'),durationMinutes:Number(form.get('durationMinutes')),meetingLink:form.get('meetingLink'),notes:form.get('notes')});await load()}catch(e){setError(e.message||'Could not schedule this session.')}}
+ return <main className="page-shell"><BackButton>&larr; Back to dashboard</BackButton><section className="page-heading"><div><p className="eyebrow">Mentorship dashboard</p><h1>Your mentorships</h1><p>Keep track of requests and upcoming conversations.</p></div></section>{loading&&<div className="state-card" role="status">Loading your mentorships…</div>}{error&&<div className="state-card error" role="alert">{error} <button className="text-link" onClick={()=>load(true)}>Retry</button></div>}{!loading&&!error&&<><h2 className="section-title">Requests</h2>{!requests.length?<div className="state-card">No mentorship requests yet. {user?.role==='learner'&&<Link className="text-link" to="/mentors">Explore mentors to get started.</Link>}</div>:<div className="request-list">{requests.map(item=><article className="request-card" key={item._id}><div><span className={'status-badge '+item.status}>{item.status}</span><h3>{item.mentor?.name||item.learner?.name||'Mentorship request'}</h3><p>{item.message}</p>{item.goals?.length>0&&<small>Goals: {item.goals.join(' · ')}</small>}</div>{item.status==='pending'&&user?.role==='learner'&&<button className="button secondary" onClick={()=>cancel(item._id)}>Cancel request</button>}{item.status==='pending'&&user?.role==='mentor'&&<div className="inline-actions"><button className="button primary" onClick={()=>respond(item._id,'accepted')}>Accept</button><button className="button secondary" onClick={()=>respond(item._id,'rejected')}>Decline</button></div>}{item.status==='accepted'&&user?.role==='mentor'&&<form className="session-form" onSubmit={e=>schedule(e,item._id)}><label>Session time<input name="scheduledAt" type="datetime-local" required/></label><label>Minutes<input name="durationMinutes" type="number" min="15" max="240" defaultValue="60" required/></label><label>Meeting link<input name="meetingLink" type="url"/></label><label>Notes<input name="notes" maxLength="1000"/></label><button className="button secondary">Schedule session</button></form>}</article>)}</div>}<h2 className="section-title">Sessions</h2>{!sessions.length?<div className="state-card">No sessions scheduled yet.</div>:<div className="request-list">{sessions.map(item=><article className="request-card" key={item._id}><div><span className="status-badge accepted">Scheduled</span><h3>{new Date(item.scheduledAt).toLocaleString()}</h3><p>{item.notes||'Mentorship session'}</p></div>{item.meetingLink&&<a className="button secondary" href={item.meetingLink} target="_blank" rel="noreferrer">Join session ↗</a>}</article>)}</div>}</>}</main>
 }

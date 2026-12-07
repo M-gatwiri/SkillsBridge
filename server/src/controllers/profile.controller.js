@@ -1,6 +1,7 @@
 const Organization = require('../models/Organization');
 const EmployerProfile = require('../models/EmployerProfile');
 const MentorProfile = require('../models/MentorProfile');
+const User = require('../models/User');
 const AppError = require('../utils/AppError');
 const { rankMentorMatches } = require('../services/mentorMatching.service');
 
@@ -123,6 +124,49 @@ const getMentorProfile = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+const getMentorMatches = async (req, res, next) => {
+  try {
+    const learner = await User.findById(req.user._id)
+      .populate('skills.skill', 'name');
+
+    if (!learner) {
+      return next(new AppError('Learner not found', 404));
+    }
+
+    const mentorUsers = await User.find({
+      role: 'mentor',
+      isActive: true,
+    }).select('_id');
+
+    const mentorIds = mentorUsers.map((user) => user._id);
+
+    const mentors = await MentorProfile.find({
+      user: { $in: mentorIds },
+    }).populate('user', 'name profilePicture location headline');
+
+    const requestedSkills = typeof req.query.skills === 'string'
+      ? req.query.skills.split(',').map((skill) => skill.trim()).filter(Boolean)
+      : [];
+
+    const rankedMatches = rankMentorMatches(
+      mentors,
+      {
+        careerInterests: learner.careerInterests || [],
+        location: learner.location || '',
+      },
+      requestedSkills
+    );
+
+    res.status(200).json({
+      success: true,
+      results: rankedMatches.length,
+      data: { matches: rankedMatches },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const discoverMentors = async (req, res, next) => {
   try {
     const { expertise, skill, search, location } = req.query;
@@ -146,4 +190,5 @@ module.exports = {
   upsertMentorProfile,
   getMentorProfile,
   discoverMentors,
+  getMentorMatches,
 };

@@ -15,12 +15,12 @@ const isValidId = (value) =>
 
 const canManageOpportunity = (opportunity, user) =>
   user.role === 'admin' ||
-  opportunity.createdBy.toString() === user._id.toString();
+  opportunity.employer.toString() === user._id.toString();
 
 const getApplicationForUser = async (id, user) => {
   const application = await Application.findById(id)
     .populate('learner', 'name headline location education')
-    .populate('opportunity', 'title organization type location status createdBy');
+    .populate('opportunity', 'title organization type location status employer');
 
   if (!application) {
     throw new AppError('Application not found', 404);
@@ -77,7 +77,7 @@ const createApplication = async (req, res, next) => {
     }
 
     if (
-      opportunity.status !== 'Published' ||
+      opportunity.status !== 'published' ||
       opportunity.applicationDeadline <= new Date()
     ) {
       return next(

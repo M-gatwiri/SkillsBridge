@@ -1,14 +1,7 @@
-import axios from 'axios'
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api' })
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('skillbridge_token')
-  if (token) config.headers.Authorization = `Bearer ${token}`
-  return config
-})
-
-export const createMentorshipRequest = (payload) => api.post('/mentorship/requests', payload).then(({ data }) => data.data.request)
-export const getMentorshipRequests = () => api.get('/mentorship/requests').then(({ data }) => data.data.requests)
-export const respondToRequest = (id, status) => api.patch(`/mentorship/requests/${id}/respond`, { status }).then(({ data }) => data.data.request)
-export const cancelRequest = (id) => api.patch(`/mentorship/requests/${id}/cancel`).then(({ data }) => data.data.request)
-export const getSessions = () => api.get('/mentorship/sessions').then(({ data }) => data.data.sessions)
-export const scheduleSession = (requestId, payload) => api.post(`/mentorship/requests/${requestId}/sessions`, payload).then(({ data }) => data.data.session)
+import { request } from './api'
+export const createMentorshipRequest = payload => request('/mentorships/requests', { method: 'POST', body: payload }).then(data => data.request)
+export const getMentorshipRequests = () => request('/mentorships/requests').then(data => data.requests || [])
+export const respondToRequest = (id, status) => request(`/mentorships/requests/${id}/respond`, { method: 'PATCH', body: { status } }).then(data => data.request)
+export const cancelRequest = id => request(`/mentorships/requests/${id}/cancel`, { method: 'PATCH' }).then(data => data.request)
+export const getSessions = () => request('/mentorships/sessions').then(data => data.sessions || [])
+export const scheduleSession = (id, payload) => request(`/mentorships/requests/${id}/sessions`, { method: 'POST', body: payload }).then(data => data.session)

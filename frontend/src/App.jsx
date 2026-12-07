@@ -16,11 +16,10 @@ import { request } from './services/api'
 
 function SiteLayout() {
   const { user, signOut } = useAuth()
-  const navigate = useNavigate()
 
   function logOut() {
     signOut()
-    navigate('/', { replace: true })
+    window.location.replace('/')
   }
 
   return <div className="app-shell">
@@ -89,8 +88,8 @@ function LandingPage() {
 }
 
 function AuthRoute({ mode }) {
-  const { user, signIn, signUp, sessionError } = useAuth()
   const navigate = useNavigate()
+  const { user, signIn, signUp, sessionError } = useAuth()
   const location = useLocation()
   const [notice, setNotice] = useState(location.state?.notice || '')
   const [error, setError] = useState(sessionError)
@@ -130,11 +129,11 @@ function AuthRoute({ mode }) {
 }
 
 function OpportunitiesPage() {
+  const navigate = useNavigate()
   const { user } = useAuth()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const navigate = useNavigate()
   const location = useLocation()
 
   useEffect(() => {
@@ -168,8 +167,8 @@ function OpportunitiesPage() {
 }
 
 function LearnerDashboardRoute() {
-  const { user } = useAuth()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const destinations = {
     profile: '/learner/profile', assessment: '/learner/skills', resources: '/learner/resources',
     applications: '/learner/applications', mentors: '/mentors', opportunities: '/opportunities',
